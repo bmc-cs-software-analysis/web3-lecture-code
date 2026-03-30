@@ -43,7 +43,7 @@ describe("BuyTicket", function () {
             const customerAge = 31n;
             await b.setMembership(true);
 
-            const expectedDiscount = basePrice * 1000n / 10000n; // 1000 basis points (10%) for member
+            const expectedDiscount = basePrice / 10n; // 10% member discount
             const expectedPrice = basePrice - expectedDiscount;
 
             expect(await b.calculatePrice(basePrice, daysUntilEvent, customerAge)).to.equal(expectedPrice);
