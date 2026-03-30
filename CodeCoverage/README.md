@@ -64,13 +64,57 @@ Code coverage can be measured in various ways, each relating to the coverage of 
 
 Now, let's explore other coverage metrics and examine how effectively they correlate with bug detection. To do so, let’s focus on BUG 2 which is executed when the customer age is less than 18. Our tests only covered cases with ages greater than 18. Although we executed the age discount condition in lines 34-36, we only executed the first predicate of the or statement. A finer grained metric of coverage which measures the predicate coverage would have reported this discrepancy. Branch coverage measures exactly this: whether each possible branch in every decision structure (e.g., if, else, switch cases) has been executed at least once during testing. Branch coverage is stronger than line coverage because it ensures that each logical branch (not just each line of code) is tested. 
 
+Let’s go back to our generated coverage report and inspect branch coverage. Reopen the html file in your browser. Line 32 indicates that the else branch has not been covered. This makes sense because all three of our test cases include membership discounts. The else non-member case is never executed. This illustrates one of the weaknesses of line coverage. The else branch is not explicitly written as a separate line of code and thus is not measured separately in the line coverage metric. To achieve 100% line coverage, we only needed to include cases which execute the isMember == true case. Branch coverage accounts for this discrepancy. The metric requires the test code to execute both the member and non-member cases to achieve 100% branch coverage.
 
-Let’s go back to our generated coverage report and inspect branch coverage. Reopen the html file in your browser. Line 32 indicates that the else branch has not been covered. This makes sense because all three of our test cases include membership discounts. The else non-member case is never executed. This illustrates one of the weaknesses of line coverage. The else branch is not explicitly written as a separate line of code and thus is not measured separately in the line coverage metric. To achieve 100% line coverage, we only needed to include cases which execute the isMember == true case. Branch coverage accounts for this discrepancy. The metric requires the test code to execute both the member and non-member cases to achieve 100% branch coverage. 
+The coverage report should indicate that you've covered 4/6 branches, but there are only two if-statements in the program. Take a moment to consider what those 6 branchs might be. 
+
+**Exercise** write down all six branches in the program and add a test case to cover at least one more branch. Is it possible to cover all branches? 
+
+<details>
+  <summary>hint</summary>
+  No! Consider the branch `customerAge >= 65 and customerAge < 18` This case represents when both predicates in our or condition evaluate to TRUE. However, this is impossible! There is no possible integer value for customerAge which is >= 65 AND less than 18. We call this case infeasible. Branch infeasibility is a common occurrence, and in general is very difficult to statically predict. 100% branch coverage is not always possible. 
+</details>
+
+### Covering More Coverage Metrics: Statements, Edges, and Paths 
+
+There are many other coverage metrics beyond line and branch coverage that we can explore. One common metric is statement coverage. Statement coverage is similar to line coverage, but a bit more fine grained. A statement in Solidity is the most basic unit of execution that performs an action. The following are examples of statements in Solidity:
+- Declarations: `uint256 x = 100;`   
+- Assignments: `x = 15;`  
+- Expression statements: `emit Withdrawal(amount, block.timestamp);`   
+- Conditional statemets: `if (isMember[msg.sender]) discount += basePrice / 10;`   
+
+Statements are typically terminated with a semicolon. Programmers usually put one statement on each line, but this is not always the case. For example, the following code has two statements, but only one line:
+`uint256 x = 10; emit Withdrawal(x, block.timestamp);`
+
+A statement coverage metric would consider these two statements separately while a line coverage metric would not.
+
+A stronger and perhaps a more interesting metric is **Path Coverage**. Path coverage aims to ensure that all possible paths through a program's control flow are executed at least once during testing. A path is defined as a sequence of branches taken through the program, from the start point to an endpoint, which represents a unique way the program could execute based on different input or conditions. For example, the first test takes the following path through calculatePrice: (lines 28-31, true branch of line 32, false branch of line 34, and line 38) 
+
+If that was difficult for you to parse, you're not alone! Denoting a program path using line numbers and True or False branch evaluations isn't particularly intuitive.
+
+To visualize all possible paths more naturally, we can represent code as a **Control Flow Graph (CFG)**. A CFG is a directed graph with each node representing groups of one or statements and edges representing flows between them. Consider the CFG for `calculatePrice`: 
+
+![CFG](images/cfg.png)
+
+ The path for the first test can now be easily represented as a path through the CFG:
+
+![PATH](images/cfg-path.png)
+
+ This an example of how different program representations offer distinct advantages for analysis. It might not be obvious what all the possible paths are while looking at the source code, but a control flow graph clearly shows this. The last metric I will introduce is **Edge Coverage**, which aims to ensure that each edge in the CFG is executed at least once during testing. Edge coverage operates on the CFG, but is weaker than path coverage. 
 
 
+To solidify your understanding of path coverage, consider the following questions:
+1. What are all of the branches in the program?
+2. What percent path coverage does our test suite currently achieve? What about edge coverage?
+3. What tests would we need to add to achieve 100% path coverage?
+4. How many paths does a program have? What is the relationship between the number of paths in a program and the number of branches?
+5. How would the CFG of a program with a loop look? What about a the CFG for a program with recursion? Does your path calculation from the previous question still hold?
+6. How are statements grouped to form nodes in the CFG? (hint: lookup basic blocks) 
 
 
+Before we conclude, draw your attention to BUG 1: a division by zero that is triggered with `maxDiscount` of zero. Even with a test suite the most achieves coverage of every feasible path, this fault may go undetected. Testing different input values which do not affect program flow is also important for high quality test suites. 
+For CS383 Students: please sumbmit the following files on Gradescope.
 
-
-
+1. File with answers to the above questions.
+2. testBuyTicket.js
 
